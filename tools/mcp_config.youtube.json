@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "youtube-quotes": {
+      "command": "C:\\Users\\alman\\AppData\\Local\\Microsoft\\WinGet\\Links\\uv.exe",
+      "args": [
+        "run",
+        "C:\\Repos\\agentic-learning-system\\tools\\youtube_quotes_mcp.py"
+      ]
+    }
+  }
+}

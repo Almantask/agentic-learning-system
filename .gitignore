@@ -1,0 +1,16 @@
+# Obsidian per-device workspace & cache
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/workspaces.json
+.obsidian/cache
+.obsidian/plugins/*/data.json
+.obsidian/plugins/omnisearch/cache/
+.trash/
+
+# Local agent / tool state
+.claude/settings.local.json
+
+# OS & runtime
+.DS_Store
+Thumbs.db
+__pycache__/

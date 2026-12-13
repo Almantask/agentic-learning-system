@@ -1,0 +1,100 @@
+filters:
+  and:
+    - 'file.ext == "md"'
+    - not:
+        - file.inFolder("90 Templates")
+
+formulas:
+  days_until_review: 'if(next_review, (date(next_review) - today()).days, "")'
+  review_state: 'if(next_review, if(date(next_review) <= today(), "🔴 Due", "🟢 Scheduled"), "⚪ Unscheduled")'
+  visual_badge: 'if(visual_anchor, "🎨 Yes", "—")'
+
+properties:
+  note.domain:
+    displayName: "Domain"
+  note.topic:
+    displayName: "Topic"
+  note.status:
+    displayName: "Status"
+  note.mastery:
+    displayName: "Mastery (1-5)"
+  note.next_review:
+    displayName: "Next Review"
+  formula.review_state:
+    displayName: "Review State"
+  formula.days_until_review:
+    displayName: "Days Until Review"
+  formula.visual_badge:
+    displayName: "Visual"
+
+views:
+  - type: table
+    name: "Due Reviews"
+    filters:
+      and:
+        - file.hasTag("concept")
+        - 'if(next_review, date(next_review) <= today(), false)'
+    sort:
+      - property: next_review
+        direction: ASC
+      - property: mastery
+        direction: ASC
+    order:
+      - file.name
+      - domain
+      - topic
+      - mastery
+      - formula.visual_badge
+      - next_review
+      - formula.days_until_review
+
+  - type: table
+    name: "All Concepts"
+    filters:
+      and:
+        - file.hasTag("concept")
+    sort:
+      - property: domain
+        direction: ASC
+      - property: file.name
+        direction: ASC
+    order:
+      - file.name
+      - domain
+      - topic
+      - status
+      - mastery
+      - formula.visual_badge
+      - formula.review_state
+      - next_review
+
+  - type: table
+    name: "Mental Models"
+    filters:
+      and:
+        - file.hasTag("mental-model")
+    sort:
+      - property: domain
+        direction: ASC
+      - property: file.name
+        direction: ASC
+    order:
+      - file.name
+      - domain
+      - mastery
+      - formula.visual_badge
+
+  - type: table
+    name: "Curricula"
+    filters:
+      and:
+        - file.hasTag("curriculum")
+    sort:
+      - property: file.mtime
+        direction: DESC
+    order:
+      - file.name
+      - domain
+      - status
+      - spiral_pass
+      - file.mtime

@@ -1,0 +1,73 @@
+filters:
+  and:
+    - 'file.ext == "md"'
+    - not:
+        - file.inFolder("90 Templates")
+
+formulas:
+  media_icon: 'if(media_type == "book", "📖 Book", if(media_type == "audiobook", "🎧 Audiobook", if(media_type == "video", "▶️ Video", if(media_type == "podcast", "🎙️ Podcast", "📄 Article"))))'
+  verified_badge: 'if(verbatim_verified == false, "⚠️ Needs Verbatim", "✅ Verbatim")'
+
+properties:
+  note.source_title:
+    displayName: "Source"
+  note.author:
+    displayName: "Author / Speaker"
+  note.locator:
+    displayName: "Page / Timestamp"
+  note.locator_url:
+    displayName: "Deep Link"
+  note.topic:
+    displayName: "Topic"
+  note.status:
+    displayName: "Status"
+  formula.media_icon:
+    displayName: "Media"
+  formula.verified_badge:
+    displayName: "Context Integrity"
+
+views:
+  - type: table
+    name: "Quotes Ledger"
+    limit: 50
+    filters:
+      and:
+        - file.hasTag("quote")
+    sort:
+      - property: file.ctime
+        direction: DESC
+    order:
+      - file.name
+      - formula.media_icon
+      - source_title
+      - author
+      - locator
+      - topic
+      - formula.verified_badge
+
+  - type: table
+    name: "Needs Verbatim Check"
+    filters:
+      and:
+        - file.hasTag("quote")
+        - 'verbatim_verified == false'
+    order:
+      - file.name
+      - formula.media_icon
+      - source_title
+      - locator
+
+  - type: table
+    name: "Sources Library"
+    filters:
+      and:
+        - file.hasTag("source")
+    sort:
+      - property: file.mtime
+        direction: DESC
+    order:
+      - file.name
+      - formula.media_icon
+      - author
+      - topic
+      - status

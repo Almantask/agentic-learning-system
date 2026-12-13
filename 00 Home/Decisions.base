@@ -1,0 +1,77 @@
+filters:
+  and:
+    - 'file.ext == "md"'
+    - file.hasTag("decision")
+    - not:
+        - file.inFolder("90 Templates")
+
+formulas:
+  days_until_audit: 'if(review_date, (date(review_date) - today()).days, "")'
+  audit_state: 'if(status == "audited", "✅ Audited", if(review_date, if(date(review_date) <= today(), "🔴 Audit Due", "⏳ Pending"), "⚪ Unscheduled"))'
+
+properties:
+  note.domain:
+    displayName: "Domain"
+  note.status:
+    displayName: "Status"
+  note.confidence:
+    displayName: "Confidence (%)"
+  note.review_date:
+    displayName: "Audit Date"
+  note.outcome_rating:
+    displayName: "Outcome"
+  note.mental_models:
+    displayName: "Models Applied"
+  formula.audit_state:
+    displayName: "Audit State"
+  formula.days_until_audit:
+    displayName: "Days Until Audit"
+
+views:
+  - type: table
+    name: "Due Audits"
+    filters:
+      and:
+        - 'status != "audited"'
+        - 'if(review_date, date(review_date) <= today(), false)'
+    sort:
+      - property: review_date
+        direction: ASC
+    order:
+      - file.name
+      - domain
+      - confidence
+      - mental_models
+      - review_date
+      - formula.days_until_audit
+
+  - type: table
+    name: "Active Decisions"
+    filters:
+      and:
+        - 'status != "audited"'
+    sort:
+      - property: review_date
+        direction: ASC
+    order:
+      - file.name
+      - domain
+      - confidence
+      - mental_models
+      - formula.audit_state
+      - review_date
+
+  - type: table
+    name: "Audited & Calibrated"
+    filters:
+      and:
+        - 'status == "audited"'
+    sort:
+      - property: file.mtime
+        direction: DESC
+    order:
+      - file.name
+      - domain
+      - confidence
+      - outcome_rating
+      - mental_models
