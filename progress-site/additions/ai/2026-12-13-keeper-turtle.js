@@ -1,6 +1,6 @@
 Kingdom.add({
   date: '2026-12-13',
-  found: 'An ancient turtle rests by the river with a mossy garden on its shell, while glowing moths stream past it.',
+  found: 'An ancient turtle settled by the river with a mossy garden on its shell, and glowing moths began to stream past it.',
   draw({ c, oval, line, poly, rand }, t) {
     const x = 1150, y = 590, breath = Math.sin(t * .9) * 1.5;
     oval('rgba(25,40,30,.25)', x, y + 4, 84, 10);

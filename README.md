@@ -29,23 +29,21 @@ Git-backed **Obsidian Vault + Antigravity Agent System** for active technical & 
 
 ## Progress Kingdoms
 
-Each syllabus has a fantasy kingdom that grows when I study and falls under attack when I ignore my weekly ping. Both pictures are previews, not my current progress.
+Each syllabus has a fantasy kingdom. Every time I learn something, something happens there, and nobody knows what until it has happened. Both pictures are previews, not my current progress.
 
-| After steady study | After ignoring the pings |
+| It can come to this | Or to this |
 | :---: | :---: |
 | ![A thriving castle with villages, fields and a balloon](./99%20Attachments/kingdom-thriving.png) | ![A ruined castle under attack, with a dragon overhead](./99%20Attachments/kingdom-under-attack.png) |
 
-| What happens | Effect |
-| :--- | :--- |
-| One weekly ping ignored | Scouts appear in all three kingdoms. No damage. |
-| Two or more ignored in a row | Each one damages all three castles, brings more attackers, and makes people flee. |
-| A finished session | Drives off that kingdom's attackers and repairs its castle. |
-| Two or more successful sessions in a row | That kingdom grows, at most once a week. |
-| A syllabus module ticked | That kingdom changes. |
+Only a few things are certain:
 
-The log decides whether a kingdom grows or falls. What appears is random, and the agent draws something new after each session or ignored ping. Happiness also depends on the motivation log.
+- Learning never harms a kingdom, but neglect does in the end.
+- Events are big early in a syllabus and get smaller as more of it is finished.
+- A finished syllabus leaves a strong castle that never deteriorates, and new topics still grow it.
 
-**View it:** open the [live site](https://almantask.github.io/agentic-learning-system/), or open `progress-site/ai.html`, `leadership.html`, or `projects.html` in a browser. No server is needed. Add `?preview=scouts`, `siege`, `ruin`, `repelled`, `growing`, or `thriving` to the address to see other states.
+The rest is rolled at random when a session or weekly ping is logged, and the agent draws something new each time. The motivation log plays a part too.
+
+**View it:** open the [live site](https://almantask.github.io/agentic-learning-system/), or open `progress-site/ai.html`, `leadership.html`, or `projects.html` in a browser. No server is needed. Add `?preview=scouts`, `siege`, `ruin`, `repelled`, `growing`, `thriving`, or `finished` to the address to see other states.
 
 **Update it:** the `visualize-progress` skill does this after sessions and pings. To rebuild the pages from the log, or test the rules:
 

@@ -1,6 +1,6 @@
 Kingdom.add({
   date: '2026-12-12',
-  found: 'Three foxes run errands across the valley, each with its own satchel and its own lantern color.',
+  found: 'Three foxes began running errands across the valley, each with its own satchel and its own lantern color.',
   draw({ c, at, oval, line, poly, box }, t) {
     const coats = ['#d8753c', '#c95f4a', '#e0974a'], lamps = ['#8ff0de', '#ffd978', '#f5a3d0'];
     for (let i = 0; i < 3; i++) {

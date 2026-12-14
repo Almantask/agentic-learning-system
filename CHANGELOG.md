@@ -1,5 +1,15 @@
 # Release Notes
 
+## Unreleased
+
+### Changed
+
+- **Every learning is now an event with an unknown outcome:** the fixed list of rewards and penalties is gone. What a session or an ignored ping does is rolled at random when it is logged, and the pages no longer say what to do to get a result.
+- **Every visible change is logged as an event:** the list under each kingdom now says what happened, such as a tower rising or a hut burning down, instead of only showing numbers. The newest drawing stays secret until you open it.
+- **Damage stays put:** what broke stays broken until it is repaired, instead of being re-rolled at each event.
+- **Changes follow total progress:** kingdoms change a lot early in a syllabus and less as more of it is finished. This applies to both growth and damage.
+- **A finished syllabus protects its castle:** the castle is completed and never deteriorates again. Studying new topics still makes it grow.
+
 ## 0.2.0 (2026-12-14)
 
 Progress is now something to look at: three animated kingdoms that grow when I study and fall under attack when I don't.

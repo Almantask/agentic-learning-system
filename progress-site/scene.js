@@ -1,9 +1,13 @@
 // Draws the kingdom. Contains no text, by design.
 //   s       the kingdom's real state: how strong, how grown, how threatened
-//   s.seed  rolled at random when the last event was logged: decides what broke
-//   growthSeeds  one random roll per growth or finished module: decides what appeared, and then stays
+//   s.seed  rolled at random when the castle was first damaged: decides what breaks, until all is repaired
+//   s.changes  one random roll each time learning built something: decides what appeared, and then stays.
+//           Its size runs from 1 early in a syllabus down to .25 at the end.
+//   s.done  the syllabus is finished: the full castle stands, and nothing attacks it
 //   visit   rolled on every page load: light, weather, wanderers, attackers
 //   additions  one-off drawings invented after a session or a missed ping
+const plural = (n, word, many = word + 's') => `${n} ${n === 1 ? word : many}`;
+
 function startScene(canvas, kind, s, additions, visit) {
   const W = 1280, H = 640, CX = 640, TOP = 372;
   const damage = 1 - s.strength / 100;
@@ -29,7 +33,8 @@ function startScene(canvas, kind, s, additions, visit) {
 
   // What each change brought: any mix of a tower, a landmark and up to five smaller things.
   // The roll is stored with the change, so it never moves afterwards. There is no last change.
-  const g = Math.min(12, s.growthSeeds.length); // size of the castle itself, which has to fit the picture
+  const castleSize = (changes, done) => done ? 12 : Math.min(12, Math.round(changes.reduce((sum, ch) => sum + ch.size, 0)));
+  const g = castleSize(s.changes, s.done); // size of the castle itself, which has to fit the picture
   const take = (pool, seed) => pool.length ? pool.splice(Math.floor(rand(seed) * pool.length), 1)[0] : null;
   const freeSlots = [[-182, 100], [182, 100], [-62, 176], [62, 186], [-262, 108], [262, 108], [-334, 92], [334, 92]];
   const freeFeatures = ['gardens', 'inner', 'village', 'forest', 'crowd', 'fields', 'windmill', 'outerWall', 'market', 'bridge', 'statues', 'balloon', 'blossoms', 'lanterns', 'riders', 'ruins', 'springs'];
@@ -40,24 +45,43 @@ function startScene(canvas, kind, s, additions, visit) {
     if ((row ? px > 455 && px < 715 : Math.abs(px - CX) < 440) || (row && px > 975 && px < 1090)) continue;
     freeSpots.push({ x: px, row, y: [0, 506, 546, 590][row] + (rand(x * 3 + row) - .5) * 16, size: [.58, .72, .86, 1][row] });
   }
-  const built = new Set(), raised = [[-100, 112, 1], [100, 112, 2]], things = [];
-  for (const seed of s.growthSeeds) {
+  const built = new Set(), raised = [[-100, 112, 1, 0], [100, 112, 2, 0]], things = [];
+  const features = []; // in the order they came, for the event log
+  const replaced = [];
+  // Something built while the castle was damaged only breaks if the damage gets worse than that.
+  // order: which change brought it. born: how damaged the castle was then.
+  for (const [i, { seed, size, strength = 100 }] of s.changes.entries()) {
+    const order = i + 1, born = 1 - strength / 100;
     const before = built.size + raised.length;
-    if (rand(seed + 1) < .5 && freeSlots.length) raised.push([...take(freeSlots, seed + 2), seed]);
-    if (rand(seed + 5) < .55 && freeFeatures.length) built.add(take(freeFeatures, seed));
-    let n = Math.floor(rand(seed + 6) * 6);
-    if (!n && before === built.size + raised.length) n = 2; // something always changes
+    if (rand(seed + 1) < .6 * size && freeSlots.length) raised.push([...take(freeSlots, seed + 2), seed, order, born]);
+    if (rand(seed + 5) < .65 * size && freeFeatures.length) { features.push({ name: take(freeFeatures, seed), order, born }); built.add(features.at(-1).name); }
+    let n = Math.floor(rand(seed + 6) * 7 * size);
+    if (!n && before === built.size + raised.length) n = size > .6 ? 2 : 1; // something always changes
     for (let i = 0; i < n; i++) {
-      const thing = { kind: thingKinds[Math.floor(rand(seed + i * 7 + 8) * thingKinds.length)], seed: seed + i, scale: .85 + rand(seed + i + 40) * .45 };
+      const thing = { kind: thingKinds[Math.floor(rand(seed + i * 7 + 8) * thingKinds.length)], seed: seed + i, order, born, scale: (.8 + rand(seed + i + 40) * .4) * (.75 + size * .35) };
       if (freeSpots.length) things.push({ ...thing, ...take(freeSpots, seed + i * 3 + 9) });
-      else Object.assign(things[Math.floor(rand(seed + i + 70) * things.length)], thing); // full: rebuild an older place
+      else { // full: rebuild an older place
+        const old = things[Math.floor(rand(seed + i + 70) * things.length)];
+        replaced.push({ ...old, gone: order });
+        Object.assign(old, thing);
+      }
     }
   }
-  const breakOrder = raised.map((_, i) => i).sort((a, b) => rand(s.seed + a * 5) - rand(s.seed + b * 5));
-  const towers = raised.map(([dx, h, seed], i) => ({
+  if (s.done) { // the finished castle has every tower and its outer wall
+    if (!built.has('outerWall')) features.push({ name: 'outerWall', order: Infinity, born: 0 });
+    built.add('outerWall');
+    while (freeSlots.length) raised.push([...take(freeSlots, freeSlots.length * 13), freeSlots.length * 17 + 3, Infinity, 0]);
+  }
+  // These take the damage and its seed, so that the event log can ask about earlier moments.
+  const now = { damage, seed: s.seed };
+  const towerFalls = (i, born = 0, w = now) => w.damage > born && w.damage > .16 + .72 * rand(w.seed + i * 5);
+  const burnt = (seed, born = 0, w = now) => w.damage > born && w.damage > .15 && rand(w.seed + seed * 3 + 11) < w.damage * .8;
+  const treeBurnt = (seed, w = now) => w.damage > .25 && rand(w.seed + seed + 3) < w.damage * .75;
+  const towers = raised.map(([dx, h, seed, order, born], i) => ({
+    order, born, i,
     x: CX + dx, w: 42 + g * .6, h: h + g * 2 + rand(seed + 3) * 34, back: h > 150, seed,
     roof: i < 2 ? 'cone' : ['cone', 'dome', 'spire', 'flat'][Math.floor(rand(seed + 4) * 4)],
-    broken: damage > .16 + .72 * breakOrder.indexOf(i) / raised.length,
+    broken: towerFalls(i, born),
   }));
   const reach = Math.max(...towers.map(t => Math.abs(t.x - CX)));
   const keep = { w: 92 + g * 2.5, h: 160 + g * 3, broken: damage > .8 };
@@ -96,7 +120,7 @@ function startScene(canvas, kind, s, additions, visit) {
   }
 
   function tree(x, y, size, seed) {
-    const burnt = damage > .25 && rand(s.seed + seed + 3) < damage * .75;
+    const burnt = treeBurnt(seed);
     at(x, y, size, 1, () => {
       oval('rgba(28,50,35,.25)', 4, 2, 24, 6);
       line('#664a38', 6, [0, 0], [0, -32]);
@@ -111,10 +135,8 @@ function startScene(canvas, kind, s, additions, visit) {
     });
   }
 
-  const burnt = seed => damage > .15 && rand(s.seed + seed * 3 + 11) < damage * .8;
-
-  function house(x, y, size, seed) {
-    if (burnt(seed)) {
+  function house(x, y, size, seed, born) {
+    if (burnt(seed, born)) {
       at(x, y, size, 1, () => {
         oval('rgba(30,25,30,.35)', 0, 2, 40, 7);
         poly('#75665f', [-26, 1], [-26, -25], [-15, -14], [-6, -28], [4, -9], [17, -22], [26, -7], [26, 1]);
@@ -206,7 +228,7 @@ function startScene(canvas, kind, s, additions, visit) {
       const x = CX + (i % 2 ? 1 : -1) * (78 + Math.floor(i / 2) * 34), h = 72 + rand(i + 5) * 34;
       if (Math.abs(x - CX) > reach - 8) continue;
       box(['#ead9b8', '#dcc3a0', '#e6d2c3'][i % 3], x - 15, TOP - h, 30, h); box('#ffd978', x - 5, TOP - h + 8, 9, 11);
-      if (!burnt(i + 60)) poly(['#b85542', '#8d6b52', '#c98a4c'][i % 3], [x - 20, TOP - h + 2], [x, TOP - h - 24], [x + 20, TOP - h + 2]);
+      if (!burnt(i + 60, bornWith('inner'))) poly(['#b85542', '#8d6b52', '#c98a4c'][i % 3], [x - 20, TOP - h + 2], [x, TOP - h - 24], [x + 20, TOP - h + 2]);
     }
     for (const t of towers.filter(t => !t.back)) tower(t.x, TOP + 12, t.w, t.h, t.broken, t.seed, t.roof);
     wall(CX - reach, CX + reach, TOP + 22, 54 + g, true);
@@ -223,10 +245,11 @@ function startScene(canvas, kind, s, additions, visit) {
   for (const t of things) if (!t.row) t.y = hillY(t.x) + 34;
   things.sort((a, b) => a.y - b.y);
   const homes = ['cottage', 'manor', 'hut', 'barn'], wooden = [...homes, 'treehouse', 'watchtower', 'tent', 'pavilion'];
-  const ruined = t => wooden.includes(t.kind) && burnt(t.seed);
+  const ruined = t => wooden.includes(t.kind) && burnt(t.seed, t.born);
+  const bornWith = name => features.find(f => f.name === name)?.born;
 
   function thing(t) {
-    if (ruined(t) || t.kind === 'cottage') { house(t.x, t.y, t.size * t.scale, t.seed); return; }
+    if (ruined(t) || t.kind === 'cottage') { house(t.x, t.y, t.size * t.scale, t.seed, t.born); return; }
     const r = i => rand(t.seed + i * 1.3), roof = ['#c96b4b', '#6f8f9c', '#d58a50', theme.roof, '#8b6f9e'][Math.floor(r(1) * 5)];
     const around = (n, fn) => { for (let i = 0; i < n; i++) fn((r(i + 2) - .5) * 54, (r(i + 30) - .5) * 14, i); };
     at(t.x, t.y, t.size * t.scale, r(9) < .5 ? -1 : 1, () => ({
@@ -275,7 +298,7 @@ function startScene(canvas, kind, s, additions, visit) {
     for (let x = 0; x <= W; x += 10) c.lineTo(x, hillY(x) + 12 + Math.sin(x / 50) * 3);
     c.lineTo(W, H); c.fill();
     trees.forEach(t => tree(t.x, t.y, t.size, t.seed));
-    if (built.has('village')) for (let i = 0; i < 9; i++) { const x = CX - plateau - 25 - (i % 5) * 46, y = hillY(x) + 26 + Math.floor(i / 5) * 25; house(x, y, .62, i + 30); }
+    if (built.has('village')) for (let i = 0; i < 9; i++) { const x = CX - plateau - 25 - (i % 5) * 46, y = hillY(x) + 26 + Math.floor(i / 5) * 25; house(x, y, .62, i + 30, bornWith('village')); }
     castle();
 
     c.fillStyle = grad(0, 470, 0, H, mix('#8dbb62', '#736f4a', threat * .55), mix('#437f4e', '#3e4c3f', threat * .6)); c.beginPath(); c.moveTo(0, H);
@@ -358,7 +381,7 @@ function startScene(canvas, kind, s, additions, visit) {
     c.globalAlpha = 1;
   }
 
-  const foes = Array.from({ length: s.waves * 8 }, (_, i) => {
+  const foes = Array.from({ length: s.foes ?? s.waves * 8 }, (_, i) => {
     const dir = roll(i + 300) < .5 ? -1 : 1;
     return { x: CX - dir * (215 + roll(i + 350) * 400), y: 498 + roll(i + 400) * 105, dir, i };
   }).sort((a, b) => a.y - b.y);
@@ -470,7 +493,7 @@ function startScene(canvas, kind, s, additions, visit) {
       else if (h.kind === 'cottage' && !s.waves) smoke(h.x + 13 * size, h.y - 58 * size, .3, t + h.seed, false);
       else if (h.kind === 'campfire' && !s.waves) fire(h.x, h.y - 2, .5 * size, t);
     }
-    if (['grew', 'repaired', 'proven'].includes(s.lastChange) && !s.waves) scaffold(t);
+    if (['grew', 'repaired'].includes(s.lastChange) && !s.waves) scaffold(t);
     for (let i = 0; i < 12; i++) { const y = 530 + (i * 13 + t * 16) % 112, x = riverX(y); line('rgba(235,255,250,.6)', 2, [x - 9 + i % 3 * 5, y], [x + 1 + i % 3 * 5, y + 3]); }
     if (built.has('springs')) for (let i = 0; i < 9; i++) { const a = (t * .5 + i / 9) % 1; oval('rgba(225,255,252,.75)', 820 + Math.sin(i * 2.4) * a * 30, 586 - Math.sin(a * Math.PI) * 45, 3.5); }
     if (built.has('lanterns')) for (let i = 0; i < 5; i++) { const x = CX - 55 - i * 11 + (i % 2) * 110, y = 480 + i * 31; line('#5d4639', 3, [x, y], [x, y - 34]); oval(`rgba(255,205,105,${.22 + .07 * Math.sin(t * 3 + i)})`, x, y - 38, 17); oval('#ffe49b', x, y - 38, 5, 7); }
@@ -479,7 +502,7 @@ function startScene(canvas, kind, s, additions, visit) {
     for (const f of foes) soldier(f.x + f.dir * Math.sin(t * .6 + f.i) * 12, f.y, 1.02, f.dir, t, f.i, true);
     for (let i = 0; i < Math.min(4, s.waves); i++) { const dir = (i + (roll(10) < .5)) % 2 ? -1 : 1; catapult(CX - dir * (400 + roll(i + 600) * 180), 580 + i * 9, dir, t, roll(i + 610)); }
     if (s.waves) arrows(t);
-    if (s.waves >= 4 || (s.waves >= 2 && roll(11) < .4)) dragon(t);
+    if (s.waves >= 3) dragon(t);
     if (s.waves) for (let i = 0; i < 4; i++) flag(90 + i * 320 + roll(i + 620) * 100, 560 + (i % 2) * 35, t, 1.2, '#842f35');
 
     if (s.repelled && !s.waves) { // the last attackers are chased away, with a quiet gap between charges
@@ -526,7 +549,74 @@ function startScene(canvas, kind, s, additions, visit) {
   const singles = { sheep: 'a flock of sheep', orchard: 'an orchard', crystals: 'a crystal cluster', boulders: 'a boulder pile', pines: 'a pine grove', mushrooms: 'a mushroom ring', beehives: 'a row of beehives' };
   for (const kind of thingKinds) { const n = things.filter(t => t.kind === kind).length; if (n) listed.push(n === 1 ? singles[kind] || `a ${kind}` : `${n} ${plurals[kind] || kind + 's'}`); }
   if (towers.length > 2) listed.unshift(towers.length === 3 ? 'a new tower' : `${towers.length - 2} new towers`);
-  const api = { built: listed, paused: matchMedia('(prefers-reduced-motion: reduce)').matches };
+
+  // The event log: one sentence for each thing that changed in the picture, worked out by comparing
+  // what stood before and after. history is the list from kingdom.py, newest first.
+  const arrival = {
+    gardens: 'Gardens were planted on both sides of the road.', inner: 'Homes were built inside the walls.', village: 'A village grew up on the hillside.',
+    forest: 'A forest spread around the castle.', crowd: 'The road to the gate became busier.', fields: 'Fields were plowed and sown.', windmill: 'A windmill started turning.',
+    outerWall: 'An outer wall went up.', market: 'A market opened beside the road.', bridge: 'A bridge was built over the river.', statues: 'Two statues were raised beside the road.',
+    balloon: 'A balloon took off over the valley.', blossoms: 'Trees burst into blossom.', lanterns: 'Lanterns were lit along the road.', riders: 'Mounted knights began to patrol.',
+    ruins: 'A ring of old stones came to light.', springs: 'A spring broke through the ground.',
+  };
+  const verbs = { sheep: 'came to graze', campfire: 'was lit', tent: 'was pitched', pond: 'formed', flowerbed: 'bloomed', orchard: 'was planted', pines: 'took root', boulders: 'rolled in', crystals: 'grew out of the ground', mushrooms: 'sprang up', beehives: 'was set out', woodpile: 'was stacked', statue: 'was raised', well: 'was dug' };
+  const capital = text => text[0].toUpperCase() + text.slice(1);
+  const one = t => singles[t.kind] || `a ${t.kind}`;
+  const side = x => x < CX - 190 ? 'on the left' : x > CX + 190 ? 'on the right' : 'near the road';
+  const towerName = t => `${{ cone: 'pointed', dome: 'domed', spire: 'tall-roofed', flat: 'flat-topped' }[t.roof]} tower ${t.x < CX ? 'on the left' : 'on the right'}`;
+  const parts = [[.62, "The keep's corner turrets"], [.68, 'The right gate tower'], [.7, 'The top of the keep'], [.75, 'The left gate tower'], [.8, 'The keep itself']];
+  function describe(history) {
+    let was = { strength: 100, seed: 0, foes: 0, waves: 0, built: 0, done: false, happiness: 60 };
+    return [...history].reverse().map(is => {
+      const good = [], bad = [];
+      const before = { damage: 1 - was.strength / 100, seed: was.seed }, after = { damage: 1 - is.strength / 100, seed: is.seed };
+      const isNew = t => t.order <= is.built ? t.order > was.built : t.order === Infinity && is.done && !was.done;
+      const stood = t => t.order <= was.built && !(t.gone <= is.built);
+      const compare = (fell, down, up) => { const a = fell(before), b = fell(after); if (b && !a) bad.push(down); if (a && !b) good.push(up); };
+
+      if (is.kind === 'scouts') bad.push('Enemy scouts lit torches on the ridge.');
+      if (is.foes > was.foes) bad.push(`${plural(is.foes - was.foes, 'attacker')} marched into the valley.`);
+      if (Math.min(4, is.waves) > Math.min(4, was.waves)) bad.push('A catapult was rolled into place.');
+      if (is.waves >= 3 && was.waves < 3) bad.push('A dragon came and circled the castle.');
+      if (is.waves < 3 && was.waves >= 3) good.push('The dragon flew away.');
+      if (is.waves < was.waves) good.push(is.waves ? `${plural(Math.max(1, was.foes - is.foes), 'attacker')} fled. The rest are still here.` : 'The last attackers were chased out of the valley.');
+
+      for (const t of towers) if (stood(t)) compare(w => towerFalls(t.i, t.born, w), `The ${towerName(t)} collapsed.`, `The ${towerName(t)} was rebuilt.`);
+      for (const [limit, name] of parts) compare(w => w.damage > limit, `${name} broke apart.`, `${name} stood whole again.`);
+      for (const t of [...things, ...replaced]) if (stood(t) && wooden.includes(t.kind)) compare(w => burnt(t.seed, t.born, w), `${capital(one(t))} ${side(t.x)} burned down.`, `${capital(one(t))} ${side(t.x)} was rebuilt.`);
+      for (const [name, n, from, where] of [['village', 9, 30, 'in the hillside village'], ['inner', 6, 60, 'inside the walls']]) {
+        const f = features.find(f => f.name === name);
+        if (!f || !stood(f)) continue;
+        const count = w => Array.from({ length: n }, (_, i) => burnt(from + i, f.born, w)).filter(Boolean).length, change = count(after) - count(before);
+        if (change > 0) bad.push(`${plural(change, 'home')} ${where} burned.`);
+        if (change < 0) good.push(`${plural(-change, 'home')} ${where} ${change === -1 ? 'was' : 'were'} repaired.`);
+      }
+      const charred = w => trees.filter(t => t.seed < 18 && treeBurnt(t.seed, w)).length;
+      if (charred(after) > charred(before)) bad.push('Fire spread through the trees.');
+      if (charred(after) < charred(before)) good.push('Burnt trees turned green again.');
+      if (is.strength < was.strength) bad.push('The walls cracked and crumbled.');
+      if (is.strength > was.strength) good.push(is.strength === 100 ? 'The walls were made whole again.' : 'Masons repaired part of the walls.');
+
+      for (const t of replaced) if (t.gone > was.built && t.gone <= is.built) good.push(`${capital(one(t))} ${side(t.x)} made way for something new.`);
+      for (const t of towers) if (isNew(t)) good.push(`A ${towerName(t)} was built.`);
+      for (const f of features) if (isNew(f)) good.push(arrival[f.name]);
+      for (const t of [...things, ...replaced]) if (isNew(t)) good.push(`${capital(one(t))} ${verbs[t.kind] || 'was built'} ${side(t.x)}.`);
+      if (castleSize(s.changes.slice(0, is.built), is.done) > castleSize(s.changes.slice(0, was.built), was.done)) good.push('The castle grew taller, and young trees sprang up around it.');
+
+      if (is.kind === 'echo') good.push('Travelers set out for another kingdom with the news.');
+      if (is.people > 0) good.push(`${plural(is.people, 'person', 'people')} ${is.kind === 'visitors' ? 'came from another kingdom and stayed' : 'moved in'}.`);
+      if (is.people < 0) bad.push(`${plural(-is.people, 'person', 'people')} fled.`);
+      for (const [limit, start, stop] of [[75, 'People started dancing.', 'The dancing stopped.'], [90, 'Fireworks went up over the castle.', 'The fireworks ended.']]) {
+        if (is.happiness >= limit && was.happiness < limit) good.push(start);
+        if (is.happiness < limit && was.happiness >= limit) bad.push(stop);
+      }
+      if (!good.length && !bad.length) ['attacked', 'ruined', 'exodus'].includes(is.kind) ? bad.push('The siege dragged on.') : good.push('People told stories by the fire, and spirits rose.');
+      was = is;
+      return { date: is.date, good, bad };
+    }).reverse();
+  }
+
+  const api = { built: listed, describe, paused: matchMedia('(prefers-reduced-motion: reduce)').matches };
   const tick = now => { request = 0; clock += last ? Math.min(.05, (now - last) / 1000) : 0; last = now; frame(clock); schedule(); };
   function schedule() {
     const run = !api.paused && visible && layers;

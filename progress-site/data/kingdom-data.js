@@ -8,13 +8,16 @@ window.KINGDOM_DATA = {
       "streak": 0,
       "repelled": 0,
       "lastChange": "start",
-      "growthSeeds": [],
+      "changes": [],
       "seed": 0,
+      "foes": 0,
+      "done": false,
       "population": 120,
       "history": [],
       "scouts": false,
       "happiness": 60,
       "happinessChange": 0,
+      "size": 1.0,
       "title": "Leadership",
       "additions": []
     },
@@ -25,46 +28,73 @@ window.KINGDOM_DATA = {
       "streak": 0,
       "repelled": 0,
       "lastChange": "start",
-      "growthSeeds": [],
+      "changes": [],
       "seed": 0,
+      "foes": 0,
+      "done": false,
       "population": 120,
       "history": [],
       "scouts": false,
       "happiness": 60,
       "happinessChange": 0,
+      "size": 1.0,
       "title": "Project management",
       "additions": []
     },
     "ai": {
       "strength": 100,
       "waves": 0,
-      "growth": 1,
+      "growth": 2,
       "streak": 2,
       "repelled": 0,
       "lastChange": "grew",
-      "growthSeeds": [
-        694
+      "changes": [
+        {
+          "seed": 2239,
+          "size": 1,
+          "strength": 100
+        },
+        {
+          "seed": 694,
+          "size": 0.918,
+          "strength": 100
+        }
       ],
-      "seed": 694,
-      "population": 217,
+      "seed": 0,
+      "foes": 0,
+      "done": false,
+      "population": 278,
       "history": [
         {
           "date": "2026-12-13",
           "kind": "grew",
-          "people": 89,
-          "repelled": 0
+          "people": 45,
+          "strength": 100,
+          "seed": 0,
+          "foes": 0,
+          "waves": 0,
+          "built": 2,
+          "done": false,
+          "happiness": 65
         },
         {
           "date": "2026-12-12",
-          "kind": "studied",
-          "people": 8,
-          "repelled": 0
+          "kind": "grew",
+          "people": 113,
+          "strength": 100,
+          "seed": 0,
+          "foes": 0,
+          "waves": 0,
+          "built": 1,
+          "done": false,
+          "happiness": 63
         }
       ],
-      "populationChange": 89,
+      "populationChange": 45,
       "scouts": false,
-      "happiness": 80,
-      "happinessChange": 12,
+      "happiness": 65,
+      "happinessChange": 2,
+      "size": 1.0,
       "title": "AI and prompt engineering",
       "additions": [
         "additions/ai/2026-12-12-errand-foxes.js",

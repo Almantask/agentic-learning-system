@@ -15,11 +15,12 @@
   })));
   additions.sort((a, b) => a.date.localeCompare(b.date));
 
-  // ?preview=scouts|siege|ruin|repelled|growing|thriving shows a state without touching the data.
+  // ?preview=scouts|siege|ruin|repelled|growing|thriving|finished shows a state without touching the data.
   // ?seed=123 repeats one visit.
-  const growth = n => ({ growth: n, growthSeeds: Array.from({ length: n }, () => Math.random() * 9999) });
+  const growth = n => ({ growth: n, foes: undefined, done: false, changes: Array.from({ length: n }, (_, i) => ({ seed: Math.random() * 9999, size: 1 - .75 * i / Math.max(n, 12) })) });
   const preview = {
-    scouts: { scouts: true, lastChange: 'scouts' },
+    scouts: { scouts: true, done: false, lastChange: 'scouts' },
+    finished: { strength: 100, waves: 0, ...growth(20), done: true, streak: 0, population: 1920, happiness: 100, lastChange: 'completed' },
     siege: { strength: 55, waves: 3, population: 238, populationChange: -31, happiness: 31, happinessChange: -14, ...growth(3), lastChange: 'attacked' },
     ruin: { strength: 10, waves: 5, population: 96, populationChange: -14, happiness: 4, happinessChange: -8, ...growth(5), lastChange: 'attacked' },
     repelled: { strength: 85, waves: 0, repelled: 3, population: 262, populationChange: 24, happiness: 44, happinessChange: 8, ...growth(3), lastChange: 'repaired' },
@@ -28,31 +29,30 @@
   }[params.get('preview')];
   const s = { ...k, ...(preview && { seed: Math.random() * 9999 }), ...preview };
 
-  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
   const day = iso => new Date(iso + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
   let headline, why;
   if (s.waves) {
     headline = s.strength < 40 ? 'The castle is falling' : 'The castle is under attack';
-    why = 'You missed at least two weekly pings in a row, so attackers came and the walls are breaking. One session on this syllabus drives them off and starts repairs.';
+    why = 'Attackers came while you were away. Learning something here will help, though nobody can say how.';
   } else if (s.scouts) {
     headline = 'Enemy scouts are on the ridge';
-    why = 'You missed the last weekly ping. Nothing new is damaged yet. Missing the next one starts an attack, and a session on any syllabus prevents it.';
+    why = 'Someone noticed that the last weekly ping went unanswered. Nothing has happened yet.';
   } else if (s.strength < 100) {
-    headline = 'The walls are being rebuilt';
-    why = 'Your last session drove off the attackers. Each further session on this syllabus repairs more of the damage.';
+    headline = 'The castle is scarred but standing';
+    why = 'The attackers are gone, but the damage is still here.';
+  } else if (s.done && s.lastChange !== 'grew') {
+    headline = 'The castle stands strong';
+    why = 'You finished this syllabus, so nothing can damage this kingdom any more. It still changes whenever you learn something new.';
   } else if (s.lastChange === 'grew') {
     headline = 'The kingdom is growing';
-    why = `You've had ${plural(s.streak, 'successful session')} in a row here, so builders are at work. The kingdom can grow once a week while the run lasts.`;
-  } else if (s.lastChange === 'proven') {
-    headline = 'The kingdom is growing';
-    why = 'You finished a syllabus module, and the kingdom changed with it.';
+    why = 'Something you learned left its mark here.';
   } else if (!k.history.length && !preview) {
     headline = 'A small castle, waiting for you';
-    why = "You haven't logged a session on this syllabus yet. Two successful sessions in a row will make the kingdom grow.";
+    why = "You haven't logged a session on this syllabus yet. What the first one brings is anyone's guess.";
   } else {
     headline = 'The kingdom is at peace';
-    why = 'The castle is whole and nobody is attacking. Keep a run of successful sessions going and it will grow.';
+    why = 'The castle is whole and nobody is attacking. Whatever you learn next will change something.';
   }
   if (data.pingWaitingSince && !preview) why += ` A study ping has been waiting since ${day(data.pingWaitingSince)}.`;
 
@@ -72,22 +72,39 @@
   const signed = n => n ? `${n > 0 ? '+' : '−'}${Math.abs(n)}` : '';
   const mood = ['Despairing', 'Anxious', 'Uneasy', 'Content', 'Cheerful', 'Jubilant'][Math.min(5, Math.floor(s.happiness / 17))];
   const castle = s.strength === 100 ? 'Whole' : s.strength >= 70 ? 'Damaged' : s.strength >= 40 ? 'Badly damaged' : 'In ruins';
-  const threat = s.waves ? `${plural(s.waves, 'wave')} of attackers` : s.scouts ? 'Scouts on the ridge' : 'None';
-
-  const events = {
-    grew: 'The kingdom grew', proven: 'The kingdom changed', studied: 'A peaceful stretch', repaired: 'The walls were repaired',
-    scouts: 'Enemy scouts appeared', attacked: 'The kingdom was attacked',
-  };
-  $('history').append(...k.history.map(h => {
-    const item = el('li', '', 'entry');
-    item.append(el('h3', h.repelled ? 'The attackers were driven off' : events[h.kind]), el('p', day(h.date), 'meta'));
-    if (h.people) item.append(el('p', h.people > 0 ? `${h.people} people moved in.` : `${-h.people} people fled.`, h.people > 0 ? 'good' : 'bad'));
-    return item;
-  }));
-  if (!k.history.length) $('history').replaceWith(el('p', 'Nothing has happened here yet.'));
+  const threat = s.waves ? `${plural(s.waves, 'wave')} of attackers` : s.scouts ? 'Scouts on the ridge' : s.done ? 'None, the castle is secure' : 'None';
 
   const visit = Number(params.get('seed')) || Math.random() * 9999;
   const scene = startScene($('scene'), key, s, additions.slice(-12), visit);
+
+  // Every visible change is its own event: what the log did to the picture, and each invented drawing.
+  const days = new Map();
+  const log = (date, text, cls) => {
+    if (!days.has(date)) days.set(date, []);
+    const item = el('li', text, cls);
+    days.get(date).push(item);
+    return item;
+  };
+  if (!preview) {
+    for (const h of scene.describe(k.history)) {
+      h.bad.forEach(text => log(h.date, text, 'bad'));
+      h.good.forEach(text => log(h.date, text, 'good'));
+    }
+    for (const a of additions) {
+      const item = log(a.date, a.found, 'good');
+      if (a !== newest) continue;
+      item.textContent = 'Something new appeared. Can you find it in the picture?'; // told once the learner opens it above
+      $('discovery').addEventListener('toggle', () => { item.textContent = a.found; }, { once: true });
+    }
+  }
+  for (const [date, items] of [...days].sort(([a], [b]) => b.localeCompare(a))) {
+    const entry = el('li', '', 'entry'), list = el('ul', '');
+    list.append(...items);
+    entry.append(el('h3', day(date)), list);
+    $('history').append(entry);
+  }
+  if (!days.size) $('history').replaceWith(el('p', preview ? 'This is a preview, so nothing is logged.' : 'Nothing has happened here yet.'));
+
   const row = (name, value, change) => {
     const dd = el('dd', value);
     if (change) dd.append(' ', el('span', signed(change), change > 0 ? 'good' : 'bad'));
