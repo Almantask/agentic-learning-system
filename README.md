@@ -4,6 +4,18 @@ Git-backed **Obsidian Vault + Antigravity Agent System** for active technical & 
 
 **[See the kingdoms](https://almantask.github.io/agentic-learning-system/)** · [Release notes](./CHANGELOG.md)
 
+## How It Helps You Learn
+
+Think of learning to drive: a quiz app is the theory test, which checks whether you remember the rules. This repository is the instructor in the passenger seat, who makes you drive and sees how you handle the road. It is a folder of plain notes with artificial intelligence (AI) tutors, built for one person learning leadership, project management and AI.
+
+- **You do the work:** the tutor handles the routine setup, then leaves the important decision to you, asking one question at a time and holding back the full answer.
+- **You get challenged:** even when you think your answer is strong, the tutor pushes back with another question, and when two authors disagree, you work out when each one is right.
+- **You prove it:** saved articles never count as learned, and an idea gets its own note only after you explain it in your own words, solve a problem with it, or say where it stops working.
+- **You picture it:** each idea note gets an illustrated fantasy scene that acts the idea out, so you have an image to remember as well as words.
+- **It comes back:** you meet each idea again after 3 to 45 days, sooner if you struggled, in a realistic new situation.
+- **You use it for real:** you can apply an idea to a real decision, write down what you expect and how sure you are, and later check what really happened.
+- **You notice what drives you:** a motivation log records what raised or lowered your motivation in each session, and each subject has an animated fantasy kingdom where learning sets off surprise events and long neglect does damage.
+
 ## Architecture Overview
 
 - **Knowledge & Tracking (`00 Home/`):**
