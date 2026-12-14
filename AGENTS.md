@@ -40,3 +40,19 @@ You are collaborating with an **Engineering Manager (3 years)** who spent **7 ye
    - Use a **Studio Ghibli** style and beautiful aesthetic set in a **Fantasy / RPG (Role-Playing Game) (D&D (Dungeons & Dragons) universe)** when generating images with `image-generator`: depict a **full, cohesive RPG scene** featuring **full, real characters using tangible, concrete objects and gear** that clearly illustrate the core essence of the concept (avoid abstract, vague, disembodied diagrams or random floating icons; no specific anime or show references required).
    - **No text in images:** Never include any text, words, labels, banners, or captions inside the generated image—the scene and character actions alone must make the concept clear without text.
    - Whenever an image is generated, always include a brief explanation (**max 3 sentences**) explaining why the image is relevant to the concept (placed right below the embedded image in the note and in the chat reply).
+7. **Syllabus Always Includes the User's Session Topics:**
+   - The study plan is three files in `01 Curricula/`: `Leadership Syllabus.md`, `Project Management Syllabus.md`, and `AI and Prompt Engineering Syllabus.md`. `Learning Syllabus.md` is their index. Read the index and the relevant syllabus when choosing or suggesting what to study next.
+   - Whenever the user raises a topic in a session—the session's subject, a term they say they don't know, or an explicit "add this"—add a row to the `## Topics From My Sessions` table of the syllabus it belongs to **in the same turn you create or update the session note**. Do not ask first. If it fits none of the three, add it to the same table in `Learning Syllabus.md`.
+   - If the topic already has a row, update its next step instead of adding a duplicate. Never delete a row unless the user asks.
+   - Add topics that *you* suggest only after the user agrees to them.
+   - Set `curriculum` in every session note's frontmatter to the matching syllabus, e.g. `"[[Leadership Syllabus]]"`, or `"[[Learning Syllabus]]"` if none matches.
+8. **Motivation Brief at the End of Every Session:**
+   - When a session is wrapping up (the user says they are done, or its objective is met), ask one short question: where did their motivation rise or drop, and what was it from 1 to 5 at the start and at the end? Ask once, and skip it if they already told you.
+   - Add their answer to the top of `## Entries` in `00 Home/Motivation Log.md` in the same turn they give it, using the entry format in that file. Link the session note if there is one. Keep it to 2–4 bullets.
+   - Use the user's own words and scores. **Never** guess or infer how they felt, and leave out any line they did not cover. If they skip the question, add no entry.
+   - If they mention motivation mid-session, or ask to log something between sessions, add it then. Use one entry per session and update it rather than adding a second.
+   - Never rewrite or delete past entries unless the user asks. Read recent entries before suggesting what to study next, and point out a cause that keeps repeating.
+9. **Kingdom Update After Sessions and Pings (`visualize-progress`):**
+   - When a study session, Feynman debrief, or concept review finishes, read `.agents/skills/visualize-progress/SKILL.md` and follow part A in the same turn, after the session note is saved. Do not ask first.
+   - When the weekly review ping fires, follow part B of that skill before anything else in the review.
+   - Progress and damage come only from the log. The drawing that goes with each change must be newly invented every time, never reused or scripted.

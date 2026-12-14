@@ -7,10 +7,12 @@ Git-backed **Obsidian Vault + Antigravity Agent System** for active technical & 
 - **Knowledge & Tracking (`00 Home/`):**
   - `Home.md` — Central hub embedding due reviews, decision audits, and commonplace quotes.
   - `Learner Profile.md` — Calibrates agent depth (7 yrs Software Developer → 3 yrs Engineering Manager).
+  - `Motivation Log.md` — Diary of where motivation rose or dropped, updated at the end of every session.
   - `Learning Tracker.base` — Tracks `#concept`, `#mental-model`, and `#curriculum` notes (`mastery` 1–5 + `next_review`).
   - `Commonplace.base` — Indexes full-paragraph verbatim quotes (`==focal quote highlighted==` inside the complete original paragraph) with exact book pages, `[▶ MM:SS–MM:SS]` video links, and audiobook `HH:MM:SS` windows.
   - `Decisions.base` — Tracks real engineering, leadership, PM, and marketing bets (`05 Decisions/`) for outcome calibration.
   - `Skill Map.canvas` — Visual JSON Canvas overview of the learning loop.
+- **Syllabi (`01 Curricula/`):** Leadership, project management, and AI and prompt engineering, each including the topics raised in sessions. `Learning Syllabus.md` is the index.
 - **Always-On Agent Guardrails:** [`AGENTS.md`](./AGENTS.md)
 - **Workspace Skills (`.agents/skills/`):**
   1. `spiral-curriculum` — Multi-pass roadmaps (`01 Curricula/`) and `.canvas` skill maps.
@@ -20,6 +22,8 @@ Git-backed **Obsidian Vault + Antigravity Agent System** for active technical & 
   5. `contradiction-radar` — Contrasts disagreeing authors (`> [!warning] Author Tension`) with dual citations and boundary rules.
   6. `mental-model-lens` — Applies learned models to live decisions and logs bets in `05 Decisions/`.
   7. `visual-quiz-examiner` — Interactive visual/scenario reviews (`generative_ui`) + visual mnemonics (`99 Attachments/`).
+  8. `visualize-progress` — Updates the animated kingdoms in `progress-site/` after sessions and ignored pings.
+- **Progress Website (`progress-site/`):** One animated kingdom per syllabus. Open `ai.html`, `leadership.html`, or `projects.html` in a browser; no server needed. Pushing to `main` also publishes it at https://almantask.github.io/agentic-learning-system/ (`.github/workflows/deploy-kingdoms.yml`), without the learning log.
 
 ## Media Quote & Timestamp Tools
 

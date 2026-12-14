@@ -1,0 +1,22 @@
+[
+  {
+    "type": "session",
+    "date": "2026-12-12",
+    "kingdom": "ai",
+    "topic": "Skills vs. agents",
+    "outcome": "success",
+    "learned": "Split a code review system into agents and skills, and kept tightly linked checks together.",
+    "note": "2026-12-12 Skills vs Agents Architecture Lab",
+    "seed": 2239
+  },
+  {
+    "type": "session",
+    "date": "2026-12-13",
+    "kingdom": "ai",
+    "topic": "Harnesses and retrieval",
+    "outcome": "success",
+    "learned": "Put stable documents before changing incident data, so the prompt cache keeps working.",
+    "note": "2026-12-13 Harnesses and RAG Architecture Lab",
+    "seed": 694
+  }
+]

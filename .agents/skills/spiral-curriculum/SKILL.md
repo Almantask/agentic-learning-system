@@ -10,6 +10,10 @@ description: >-
 
 Build dependency-ordered, multi-pass learning roadmaps tailored to a learner with **7 years Software Development + 3 years Engineering Management** experience.
 
+## Existing Syllabi
+
+`01 Curricula/Learning Syllabus.md` is the index for three syllabi: leadership, project management, and AI and prompt engineering. Extend the matching one by default; create a separate `01 Curricula/<Topic>.md` only when a topic needs its own three passes, and link it from the index. Any revision must keep every row in `## Topics From My Sessions`.
+
 ## Workflow
 
 1. **Anchor & Gap Diagnosis (2–3 targeted questions max):**
@@ -24,4 +28,5 @@ Build dependency-ordered, multi-pass learning roadmaps tailored to a learner wit
    - Read the `json-canvas` skill if creating or editing `.canvas` files.
    - Add or update a topic node/group on `00 Home/Skill Map.canvas` (or create `01 Curricula/<Topic> Map.canvas` for deep multi-branch topics) so every curriculum stays visually connected.
 4. **Validation:**
+   - Run `python tools/scan_weekly_review.py` and add a syllabus row for anything listed under `sessions_missing_from_syllabus`.
    - Confirm frontmatter makes the note appear cleanly in `00 Home/Learning Tracker.base#Curricula` and validate any `.canvas` JSON for unique 16-char hex IDs and valid edge references.

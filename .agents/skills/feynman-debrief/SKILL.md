@@ -28,5 +28,11 @@ Turn passive reading, watching, or audiobook listening into durable mental model
      - Set `tags` (`concept`, plus `mental-model` when transferable across domains), `domain`, `topic`, `status: active`, `mastery: 2`, `last_reviewed: YYYY-MM-DD`, and `next_review` (`+3 days` from today in `YYYY-MM-DD` format).
      - Transclude any anchored source paragraphs via `![[Quote Note#^quote-id]]`.
      - Populate `## Visual Metaphor & Sketchnote Anchor` by invoking the `image-generator` subagent in a **Studio Ghibli** style depicting a **full, cohesive Fantasy / RPG (Role-Playing Game) (D&D (Dungeons & Dragons) universe) scene** with **full, real characters using tangible physical objects/gear** that clearly illustrate the concept—with **zero text, labels, or banners inside the image**—saving to `99 Attachments/<concept-slug>-mnemonic.png`, embedding `![[<concept-slug>-mnemonic.png|520]]`, adding a brief relevance explanation (**max 3 sentences**) right below it, and setting `visual_anchor` in frontmatter.
-5. **Validation:**
+5. **Update the Matching Syllabus (`01 Curricula/`):**
+   - Add any topic the user raised to `## Topics From My Sessions` (see `AGENTS.md` rule 7), update the next step of existing rows, and tick a module only when the evidence it names exists.
+6. **Validation:**
    - Verify `next_review` is valid `YYYY-MM-DD` so `00 Home/Learning Tracker.base` computes `days_until_review` without errors.
+7. **Motivation Brief:**
+   - Ask for the motivation brief and log it in `00 Home/Motivation Log.md` (see `AGENTS.md` rule 8).
+8. **Kingdom Update:**
+   - Update the kingdom with the `visualize-progress` skill, part A (see `AGENTS.md` rule 9).

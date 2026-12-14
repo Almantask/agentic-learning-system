@@ -7,7 +7,7 @@ tags:
   - architecture
   - agents
 session_mode: socratic
-curriculum: ""
+curriculum: "[[AI and Prompt Engineering Syllabus]]"
 sources: []
 ---
 

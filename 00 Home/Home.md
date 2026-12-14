@@ -10,6 +10,9 @@ tags:
 Central command center for active learning, verbatim commonplace quotes, mental-model synthesis, and decision calibration.
 
 - **Profile & Calibration:** [[Learner Profile]] *(7 yrs Software Dev → 3 yrs Engineering Manager)*
+- **What to Study Next:** [[Learning Syllabus]]
+- **Motivation Diary:** [[Motivation Log]]
+- **My Kingdoms:** [Leadership](../progress-site/leadership.html) · [Project management](../progress-site/projects.html) · [AI](../progress-site/ai.html)
 - **Big-Picture Architecture:** [[Skill Map.canvas]]
 
 > [!tip] Core Guardrails
@@ -34,7 +37,7 @@ Central command center for active learning, verbatim commonplace quotes, mental-
 | Folder | Purpose | Template |
 | :--- | :--- | :--- |
 | `00 Inbox/` | Quick raw bookmarks (audiobook minutes, physical book pages, URLs, voice jots) | — |
-| `00 Home/` | [[Learner Profile]], [[Learning Tracker.base]], [[Commonplace.base]], [[Decisions.base]], [[Skill Map.canvas]] | — |
+| `00 Home/` | [[Learner Profile]], [[Motivation Log]], [[Learning Tracker.base]], [[Commonplace.base]], [[Decisions.base]], [[Skill Map.canvas]] | — |
 | `01 Curricula/` | Multi-pass spiral study roadmaps and skill trees | [[Curriculum Template]] |
 | `02 Sessions/` | Socratic building labs, Feynman debriefs, and mental-model lens sessions | [[Study Session Template]] |
 | `03 Concepts/` | Earned atomic concepts & mental models (with author tensions & visual mnemonics) | [[Concept Template]] |

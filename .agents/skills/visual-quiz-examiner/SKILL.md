@@ -12,6 +12,11 @@ description: >-
 
 Drive active-recall reviews on PC without external flashcard apps, combining transfer scenarios, interactive visual widgets, and dual-coding mnemonics.
 
+## Before and After
+
+- If the weekly ping started this review, first run part B of the `visualize-progress` skill.
+- When the user has finished answering, run its part A.
+
 ## Part 1: Query Due Items
 
 1. Inspect `03 Concepts/*.md` frontmatter for notes where `next_review <= today` (or `next_review` is empty / lowest `mastery` if the user asks for extra practice).

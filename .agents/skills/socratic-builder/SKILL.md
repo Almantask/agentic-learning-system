@@ -31,5 +31,8 @@ Guide active problem-solving across technical engineering and leadership/strateg
 ## Session Logging
 
 - Create or update a session log in `02 Sessions/YYYY-MM-DD <Topic>.md` using `90 Templates/Study Session Template.md`.
+- Add every topic the user raised to `## Topics From My Sessions` in the matching `01 Curricula/` syllabus (see `AGENTS.md` rule 7).
 - Include an explicit `> [!question] Your Turn` prompt block inside `## Active Reasoning & Pushback` above `- My initial explanation / hypothesis:` so the user can either reply in chat or write directly in Obsidian and ping back for review.
 - Once the user demonstrates clear ownership of a mechanism or trade-off, invite them to lock it into `03 Concepts/` via the `feynman-debrief` skill.
+- When the session wraps up, ask for the motivation brief and log it in `00 Home/Motivation Log.md` (see `AGENTS.md` rule 8).
+- Then update the kingdom with the `visualize-progress` skill, part A (see `AGENTS.md` rule 9).

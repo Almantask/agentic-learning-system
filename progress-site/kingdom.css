@@ -1,0 +1,40 @@
+:root {
+  color-scheme: light dark;
+  --page: #eef3ef; --ink: #1f2d2a; --soft: #52645f; --line: #c5d2cc; --good: #2c6b45; --bad: #a13a27;
+  font: 17px/1.6 "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --page: #14201f; --ink: #e8efea; --soft: #a5b7b0; --line: #34473f; --good: #86cf9f; --bad: #f0a08b; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); }
+main, nav { width: min(1240px, 100% - 32px); margin-inline: auto; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 28px; padding: 18px 0 0; }
+nav a { color: var(--soft); text-decoration: none; padding: 4px 0; border-bottom: 3px solid transparent; }
+nav a:hover { color: var(--ink); }
+nav a[aria-current] { color: var(--ink); font-weight: 600; border-color: currentColor; }
+:focus-visible { outline: 3px solid var(--good); outline-offset: 3px; }
+h1, h2 { font-family: "Palatino Linotype", Palatino, Georgia, serif; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); margin: 14px 0; }
+h2 { font-size: 1.4rem; margin: 0 0 12px; }
+.scene { content-visibility: auto; contain-intrinsic-size: auto none auto 560px; aspect-ratio: 2; border-radius: 14px; overflow: hidden; background: #a9cbd0; }
+canvas { display: block; width: 100%; height: 100%; }
+.now { max-width: 68ch; margin-top: 28px; margin-bottom: 44px; }
+.now h2 { font-size: 1.8rem; }
+.now p { margin: 0; }
+details { margin-top: 18px; }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin: 6px 0 0; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 40px 56px; padding-bottom: 72px; }
+#history { list-style: none; margin: 0; padding: 0; }
+.entry { padding: 14px 0; border-top: 1px solid var(--line); }
+.entry h3 { font-size: 1rem; margin: 0; }
+.entry p { margin: 4px 0 0; }
+.entry .meta { color: var(--soft); font-size: .9rem; }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+dl { display: grid; grid-template-columns: max-content 1fr; margin: 0; border-top: 1px solid var(--line); }
+dt, dd { margin: 0; padding: 11px 0; border-bottom: 1px solid var(--line); }
+dt { color: var(--soft); padding-right: 28px; }
+dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+dd span { font-weight: 400; margin-left: 6px; }

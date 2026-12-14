@@ -74,7 +74,7 @@ def main() -> int:
     active_curricula = []
     for p in md_files("01 Curricula"):
         fm = parse_frontmatter(p)
-        if fm.get("status", "active") != "archived":
+        if "spiral_pass" in fm and fm.get("status", "active") != "archived":
             active_curricula.append(
                 {
                     "title": fm.get("title") or p.stem,
@@ -82,6 +82,13 @@ def main() -> int:
                     "spiral_pass": fm.get("spiral_pass", "1"),
                 }
             )
+
+    syllabus_text = "\n".join(p.read_text(encoding="utf-8") for p in md_files("01 Curricula"))
+    sessions_missing_from_syllabus = [
+        str(p.relative_to(ROOT))
+        for p in md_files("02 Sessions")
+        if not re.search(rf"\[\[{re.escape(p.stem)}(?:\]\]|[#|\\])", syllabus_text)
+    ]
 
     inbox_items = [str(p.relative_to(ROOT)) for p in md_files("00 Inbox")]
 
@@ -104,6 +111,7 @@ def main() -> int:
         "unscheduled_concepts": unscheduled_concepts,
         "due_decisions": due_decisions,
         "active_curricula": active_curricula,
+        "sessions_missing_from_syllabus": sessions_missing_from_syllabus,
         "inbox_items": inbox_items,
         "quotes_needing_verbatim": quotes_needing_verbatim,
     }
